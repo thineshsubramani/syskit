@@ -1,0 +1,26 @@
+---
+- name: Ensure Loki config directory exists
+  ansible.builtin.file:
+    path: "{{ loki_config_dir }}"
+    state: directory
+    owner: root
+    group: loki 
+    mode: "0755"
+
+- name: Ensure Loki data directory exists
+  ansible.builtin.file:
+    path: "{{ loki_data_dir }}"
+    state: directory
+    owner: loki
+    group: loki
+    mode: '0750'
+
+- name: Render Loki configuration from template
+  ansible.builtin.template:
+    src: loki.yml.j2
+    dest: "{{ loki_config_dir }}/config.yml"
+    owner: root
+    group: loki
+    mode: "0640"
+    validate: "loki -verify-config -config.file %s"
+  notify: Restart loki service

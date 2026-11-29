@@ -1,0 +1,5 @@
+---
+systemd_service_name: "prometheus"
+systemd_service_state: "started"
+systemd_service_enabled: true
+

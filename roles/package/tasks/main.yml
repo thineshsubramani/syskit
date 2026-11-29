@@ -1,0 +1,33 @@
+---
+- name: Get DNF info for {{ dnf_package_name }}
+  ansible.builtin.dnf:
+    update_cache: true
+    state: latest
+    use_backend: dnf4
+    list: "{{ dnf_package_name }}"
+  register: dnf_info_output
+
+- name: Filter versions matching >= {{ dnf_package_min_version }}
+  ansible.builtin.set_fact:
+    matching_versions: >-
+      {{
+        dnf_info_output.results
+        | map(attribute='version')
+        | select('version', dnf_package_min_version, '>=')
+        | list
+      }}
+
+- name: Warn if package was not found
+  ansible.builtin.debug:
+    msg: "Package '{{ dnf_package_name }}' was not found in DNF repos."
+  when: dnf_info_output.results | length == 0
+
+- name: Install DNF Packer {{ dnf_package_name }}
+  ansible.builtin.dnf:
+    name: "{{ dnf_package_name }}-{{ dnf_package_min_version }}"
+    state: present
+    update_cache: true
+  when: 
+      - dnf_info_output.results | length > 0
+ 
+

@@ -1,0 +1,71 @@
+## config version v2
+
+{% set storage_backend = loki_storage_backend | default('filesystem', true) %}
+{% set data_dir = loki_data_dir | default('/var/lib/loki', true) %}
+{% set max_disk_gb = loki_max_disk_gb | default(6, true) %}
+{% set est_gb_per_day = loki_est_gb_per_day | default(2, true) %}
+{% set calculated_retention_hours = ((max_disk_gb / est_gb_per_day) * 24) | int %}
+
+auth_enabled: {{ loki_auth_enabled | default(false) }}
+
+server:
+  http_listen_port: {{ loki_http_port | default(3100, true) }}
+  grpc_listen_port: {{ loki_grpc_port | default(9096, true) }}
+
+common:
+  instance_addr: {{ loki_instance_addr | default('127.0.0.1', true) }}
+  path_prefix: {{ data_dir }}
+  replication_factor: {{ loki_replication_factor | default(1, true) }}
+  ring:
+    kvstore:
+      store: {{ loki_ring_store | default('inmemory', true) }}
+
+ingester:
+  chunk_idle_period: {{ loki_chunk_idle_period | default('5m', true) }}
+  max_chunk_age: {{ loki_max_chunk_age | default('15m', true) }}
+  chunk_target_size: {{ loki_chunk_target_size | default(524288, true) }}
+  wal:
+    dir: {{ data_dir }}/wal
+    replay_memory_ceiling: {{ loki_wal_memory_ceiling | default('256MB', true) }}
+
+chunk_store_config:
+  chunk_cache_config:
+    embedded_cache:
+      enabled: true
+      max_size_mb: {{ loki_chunk_cache_mb | default(128, true) }}
+      ttl: 15m
+
+schema_config:
+  configs:
+    - from: {{ loki_schema_from_date | default('2024-01-01', true) }}
+      store: tsdb
+      object_store: {{ storage_backend }}
+      schema: v13
+      index:
+        prefix: index_
+        period: 24h
+
+storage_config:
+{% if storage_backend == 's3' %}
+  aws:
+    s3: s3://{{ loki_s3_access_key }}:{{ loki_s3_secret_key }}@{{ loki_s3_endpoint }}/{{ loki_s3_bucket }}
+    s3forcepathstyle: true
+{% else %}
+  filesystem:
+    directory: {{ data_dir }}/chunks
+{% endif %}
+
+limits_config:
+  retention_period: {{ loki_retention_period | default(calculated_retention_hours ~ 'h', true) }}
+  ingestion_rate_mb: {{ loki_ingestion_rate_mb | default(4, true) }}
+  ingestion_burst_size_mb: {{ loki_ingestion_burst_size_mb | default(8, true) }}
+  max_global_streams_per_user: {{ loki_max_streams | default(500, true) }}
+  max_query_parallelism: {{ loki_max_query_parallelism | default(2, true) }}
+
+compactor:
+  working_directory: {{ data_dir }}/compactor
+  compaction_interval: 10m
+  retention_enabled: true
+  retention_delete_delay: 1h
+  delete_request_store: {{ storage_backend }}
+

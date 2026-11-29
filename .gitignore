@@ -1,0 +1,4 @@
+inventory/*
+host_vars/*
+vars.yml
+ansible.cfg

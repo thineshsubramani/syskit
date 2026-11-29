@@ -1,0 +1,6 @@
+---
+loki_service_name: "loki"
+loki_config_dir: "/etc/loki"
+loki_data_dir: "/var/lib/loki"
+loki_storage_backend: ""
+

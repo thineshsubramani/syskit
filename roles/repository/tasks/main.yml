@@ -1,0 +1,13 @@
+---
+- name: Configure YUM/DNF repository {{ repository_name }}
+  ansible.builtin.yum_repository:
+    name: "{{ repository_name }}"
+    description: "{{ repository_description }}"
+    baseurl: "{{ repository_url }}"
+    gpgkey: "{{ repository_gpg_key_url }}"
+    gpgcheck: "{{ repository_gpg_check }}"
+    enabled: "{{ repository_enabled }}"
+    state: "{{ repository_state }}"
+  when:
+    - ansible_facts['os_family'] == "RedHat"
+    - repository_name | length > 0

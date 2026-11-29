@@ -1,0 +1,20 @@
+---
+- name: Reload prometheus service
+  ansible.builtin.systemd_service:
+    name: "{{ prometheus_service_name }}"
+    state: reloaded
+  when: not prometheus_unit_file.changed
+
+- name: Restart prometheus service
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+    name: "{{ prometheus_service_name }}"
+    state: restarted
+
+
+# - name: Restart prometheus service
+#   ansible.builtin.service:
+#     name: "{{ prometheus_service_name }}"
+#     state: restarted
+# Using systemd due to deamon reload required
+

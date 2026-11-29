@@ -1,0 +1,30 @@
+---
+- name: Check single package info
+  hosts: telemetry
+  become: true
+  gather_facts: true
+  roles:
+    - role: repository
+      vars:
+        repository_name: "loki"
+        repository_description: ""
+        repository_url: "https://rpm.grafana.com"
+        repository_gpg_key_url: "https://rpm.grafana.com/gpg.key"
+        repository_gpg_check: true
+        repository_enabled: true
+        repository_state: "present"
+    - role: package 
+      vars:
+        dnf_package_name: "prometheus"
+        dnf_package_min_version: "3.15.1"
+    - role: package 
+      vars:
+        dnf_package_name: "loki"
+        dnf_package_min_version: "3.7.10"
+    - role: service
+      vars:
+        systemd_service_name: "prometheus"
+        systemd_service_state: "started"
+        systemd_service_enabled: true
+    - role: prometheus
+    - role: loki

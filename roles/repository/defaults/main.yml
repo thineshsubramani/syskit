@@ -1,0 +1,8 @@
+---
+repository_name: ""
+repository_description: ""
+repository_url: ""
+repository_gpg_key_url: ""
+repository_gpg_check: true
+repository_enabled: true
+repository_state: "present"

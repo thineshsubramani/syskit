@@ -1,0 +1,17 @@
+---
+- name: Ensure service {{ systemd_service_name }} is {{ systemd_service_state }}
+  ansible.builtin.systemd_service:
+    name: "{{ systemd_service_name }}"
+    state: "{{ systemd_service_state }}"
+    enabled: "{{ systemd_service_enabled }}"
+
+- name: Gather current service facts
+  ansible.builtin.service_facts:
+
+- name: Display live status of {{ systemd_service_name }}
+  ansible.builtin.debug:
+    msg:
+      - "Service: {{ systemd_service_name }}"
+      - "State: {{ ansible_facts.services[systemd_service_name + '.service'].state | default('not found') }}"
+      - "Status: {{ ansible_facts.services[systemd_service_name + '.service'].status | default('unknown') }}"
+

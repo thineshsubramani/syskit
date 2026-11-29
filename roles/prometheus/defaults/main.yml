@@ -1,0 +1,15 @@
+---
+prometheus_config_dir: "/etc/prometheus"
+prometheus_service_name: "prometheus"
+prometheus_scrape_interval: "15s"
+prometheus_evaluation_interval: "15s"
+prometheus_storage_retention_size: "2GB"
+# Static scrape targets
+prometheus_scrape_targets:
+  - "localhost:9090"
+
+# File-based Service Discovery (SD)
+prometheus_file_sd_enabled: true
+prometheus_file_sd_files:
+  - "/etc/prometheus/file_sd/*.json"
+

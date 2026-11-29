@@ -1,0 +1,11 @@
+---
+- name: Practice load var.yml
+  hosts: telemetry
+  gather_facts: false
+  # vars_files:
+  #    - ../vars.yml
+
+  tasks:
+     - name: Print a single variable
+       ansible.builtin.debug:
+         msg: "The package {{company_timezone}} I chose {{test}} is {{package_name}}"
