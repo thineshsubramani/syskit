@@ -1,33 +1,31 @@
 ---
-- name: Get DNF info for {{ dnf_package_name }}
-  ansible.builtin.dnf:
-    update_cache: true
-    state: latest
-    use_backend: dnf4
-    list: "{{ dnf_package_name }}"
-  register: dnf_info_output
+- name: Validate package_name is provided
+  ansible.builtin.assert:
+    that:
+      - package_name | length > 0
+    fail_msg: "package_name must be defined"
 
-- name: Filter versions matching >= {{ dnf_package_min_version }}
-  ansible.builtin.set_fact:
-    matching_versions: >-
-      {{
-        dnf_info_output.results
-        | map(attribute='version')
-        | select('version', dnf_package_min_version, '>=')
-        | list
-      }}
+- name: Manage package_name on RedHat/DNF systems
+  ansible.builtin.include_tasks: redhat.yml
+  when: ansible_facts['os_family'] == "RedHat"
 
-- name: Warn if package was not found
-  ansible.builtin.debug:
-    msg: "Package '{{ dnf_package_name }}' was not found in DNF repos."
-  when: dnf_info_output.results | length == 0
+- name: Manage package on Debian/APT systems
+  ansible.builtin.include_tasks: debian.yml
+  when: ansible_facts['os_family'] == "Debian"
 
-- name: Install DNF Packer {{ dnf_package_name }}
-  ansible.builtin.dnf:
-    name: "{{ dnf_package_name }}-{{ dnf_package_min_version }}"
-    state: present
-    update_cache: true
-  when: 
-      - dnf_info_output.results | length > 0
- 
+- name: Verify minimum version requirement if specified
+  when: package_min_version | length > 0
+  block:
+    - name: Gather installed package facts
+      ansible.builtin.package_facts:
+        manager: auto
+
+    - name: Assert {{ package_name }} meets minimum version {{ package_min_version }}
+      ansible.builtin.assert:
+        that:
+          - package_name in ansible_facts.packages
+          - ansible_facts.packages[package_name][0].version is version(package_min_version, '>=')
+        fail_msg: >-
+          {{ package_name }} version {{ ansible_facts.packages[package_name][0].version | default('not installed') }}
+          does not meet minimum required version {{ package_min_version }}.
 

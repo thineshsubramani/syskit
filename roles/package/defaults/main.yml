@@ -1,7 +1,8 @@
 ---
-dnf_package_name: ""
-dnf_package_min_version: ""
-
+package_name: ""
+package_min_version: ""
+package_state: "present"
+package_update_cache: true
 
 
 ### This is default fallback variable folder
