@@ -1,0 +1,9 @@
+---
+- name: Configure APT/DEB repository {{ repository_name }}
+  ansible.builtin.deb822_repository:
+    name: "{{ repository_name }}"
+    uris: "{{ repository_url }}"
+    suites: "/"
+    signed_by: "{{ repository_gpg_key_url }}"
+    state: "{{ repository_state }}"
+
