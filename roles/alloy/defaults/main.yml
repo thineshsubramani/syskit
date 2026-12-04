@@ -1,0 +1,17 @@
+---
+alloy_service_name: "alloy"
+alloy_config_dir: "/etc/alloy"
+
+## config for config jinja
+alloy_prom_enable_unix_exporter: true
+alloy_prom_enable_process_exporter: true 
+
+alloy_prom_scrape_targets:
+  - name:  "node_exporter"
+    address: "localhost:9100"
+
+alloy_prom_collector_label: "alloy_test"
+
+# Remote write destination
+alloy_prom_remote_write_url: "/api/v1/write"
+

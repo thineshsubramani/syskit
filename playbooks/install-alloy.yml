@@ -4,20 +4,21 @@
   become: true
   gather_facts: true
   roles:
-    - role: repository
-      vars:
-        repository_name: "kubernetes"
-        repository_url: "https://pkgs.k8s.io/core:/stable:/v1.37/deb/"
-        repository_gpg_key_url: "https://pkgs.k8s.io/core:/stable:/v1.37/deb/Release.key"
-    - role: package
-      vars: 
-        package_name: "kubectl"
-        package_min_version: "1.37.0"
-
-    # - role: package 
+    # - role: repository
     #   vars:
-    #     package_name: "alloy"
-    #     package_min_version: "1.22.0-1"
+    #     repository_name: "kubernetes"
+    #     repository_url: "https://pkgs.k8s.io/core:/stable:/v1.37/deb/"
+    #     repository_gpg_key_url: "https://pkgs.k8s.io/core:/stable:/v1.37/deb/Release.key"
+    # - role: package
+    #   vars: 
+    #     package_name: "kubectl"
+    #     package_min_version: "1.37.0"
+    #
+    - role: package 
+      vars:
+        package_name: "alloy"
+        package_min_version: "1.22.0-1"
+    - role: alloy
     # - role: service
     #   vars:
     #     systemd_service_name: "prometheus"

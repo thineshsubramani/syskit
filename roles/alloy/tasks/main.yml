@@ -1,0 +1,14 @@
+--- 
+- name: Ensure Alloy config directory exists
+  ansible.builtin.file:
+     path: "{{ alloy_config_dir }}"
+     state: directory 
+     owner: root
+     group: alloy  
+     mode: "0755"
+
+- name: Render Alloy configurations from template 
+  ansible.builtin.template:
+    src:  alloy.config.j2
+    dest: "{{ alloy_config_dir }}/config.alloy"
+  notify: Reload alloy service

@@ -11,6 +11,7 @@ Group=prometheus
 Type=simple
 ExecStart=/usr/bin/prometheus \
   --config.file=/etc/prometheus/prometheus.yml \
+  --web.enable-remote-write-receiver \
   --storage.tsdb.path=/var/lib/prometheus/ \
   --storage.tsdb.retention.size={{ prometheus_storage_retention_size }}
 

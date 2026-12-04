@@ -1,109 +1,37 @@
-## keeping the v1
+// managed by Ansible v1
 
-// --- METRICS SECTION ---
+// -- Metrics Section --
+
+{% if alloy_prom_enable_unix_exporter | default(true) %}
 prometheus.exporter.unix "host_metrics" {}
+{% endif %}
 
+{% if alloy_prom_enable_process_exporter | default(true) %}
 prometheus.exporter.process "proccess" {}
+{% endif %}
 
-prometheus.scrape "node_exporter" {
+{% for target in alloy_prom_scrape_targets %}
+prometheus.scrape "{{ target.name }}" {
   targets = [
     {
-      __address__ = "localhost:9100",
+      __address__ = "{{ target.address }}",
     },
   ]
   forward_to = [prometheus.relabel.add_alloy_label.receiver]
 }
+{% endfor %}
 
 prometheus.relabel "add_alloy_label" {
   forward_to = [prometheus.remote_write.prom_server.receiver]
 
   rule {
-    replacement  = "alloy_test"
+    replacement  = "{{ alloy_prom_collector_label }}"
     target_label = "collector"
   }
 }
 
 prometheus.remote_write "prom_server" {
   endpoint {
-    url = "http://172.20.0.2:9090/api/v1/write"
+    url = "{{ alloy_prom_remote_write_url }}"
   }
 }
-
-// --- LOGS SECTION (SOURCES) ---
-
-// All sources now forward to loki.relabel.fan_out.receiver
-
-loki.source.journal "read_system_logs" {
-  forward_to = [loki.relabel.fan_out.receiver]
-  labels     = { job = "systemd-journal", host = "ubuntu-desktop" }
-}
-
-loki.source.file "auth_logs" {
-  targets    = [
-    { __path__ = "/var/log/auth.log", job = "auth", host = "ubuntu-desktop" },
-  ]
-  forward_to = [loki.relabel.fan_out.receiver]
-}
-
-loki.source.file "syslog" {
-  targets    = [
-    { __path__ = "/var/log/syslog", job = "syslog", host = "ubuntu-desktop" },
-  ]
-  forward_to = [loki.relabel.fan_out.receiver]
-}
-
-loki.source.file "kernel_dmesg" {
-  targets = [
-    { __path__ = "/var/log/kern.log", job = "kernel", subsystem = "dmesg" },
-  ]
-  forward_to = [loki.relabel.fan_out.receiver]
-}
-
-loki.source.file "boot_logs" {
-  targets = [
-    { __path__ = "/var/log/boot.log", job = "system", type = "boot" },
-  ]
-  forward_to = [loki.relabel.fan_out.receiver]
-}
-
-loki.source.file "audit_logs" {
-  targets = [
-    { __path__ = "/var/log/audit/audit.log", job = "auditd" },
-  ]
-  forward_to = [loki.relabel.fan_out.receiver]
-}
-
-loki.source.file "user_sessions" {
-  targets = [
-    { __path__ = "/var/log/wtmp", job = "auth", type = "session_history" },
-  ]
-  forward_to = [loki.relabel.fan_out.receiver]
-}
-
-// --- LOG ROUTING (THE SMART PART) ---
-
-// This component acts as a central hub. 
-// Any log sent here is automatically sent to all receivers in the list.
-loki.relabel "fan_out" {
-  forward_to = [
-    loki.write.local_loki.receiver,
-    loki.write.remote_loki.receiver,
-  ]
-}
-
-// --- LOG PUSH ENDPOINTS ---
-
-// 1. Local Loki instance
-loki.write "local_loki" {
-  endpoint {
-    url = "http://localhost:3100/loki/api/v1/push"
-  }
-}
-
-// 2. Remote Telemetry Server
-loki.write "remote_loki" {
-  endpoint {
-    url = "http://192.168.100.92:3100/loki/api/v1/push"
-  }
-}
-
