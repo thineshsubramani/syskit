@@ -15,3 +15,5 @@ alloy_prom_collector_label: "alloy_test"
 # Remote write destination
 alloy_prom_remote_write_url: "/api/v1/write"
 
+# Loki write destination 
+alloy_loki_remote_write_url: "loki/api/v1/push"

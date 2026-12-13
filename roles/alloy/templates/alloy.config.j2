@@ -35,3 +35,17 @@ prometheus.remote_write "prom_server" {
     url = "{{ alloy_prom_remote_write_url }}"
   }
 }
+
+// -- Logs Section --
+
+loki.source.journal "read_system_logs" {
+   forward_to = [loki.write.loki_server.receiver]
+}
+
+// Push to loki
+loki.write "loki_server" {
+  endpoint {
+    url = "{{ alloy_loki_remote_write_url }}"
+  }
+}
+

@@ -14,10 +14,10 @@
     #     package_name: "kubectl"
     #     package_min_version: "1.37.0"
     #
-    - role: package 
-      vars:
-        package_name: "alloy"
-        package_min_version: "1.22.0-1"
+    # - role: package 
+    #   vars:
+    #     package_name: "alloy"
+    #     package_min_version: "1.22.0-1"
     - role: alloy
     # - role: service
     #   vars:
