@@ -1,0 +1,27 @@
+---
+## To install kubernetes on alma linux
+# Required pre-flight checks (wip)
+# swap off, setenforce, 
+# https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/install-kubeadm/
+- name: Install kubernetes 
+  hosts: kube-server 
+  become: true 
+  gather_facts: true 
+  roles:
+    - role: repository
+      vars: 
+        repository_name: "kubernetes"
+        repository_url: "https://pkgs.k8s.io/core:/stable:/v1.38/rpm/"
+        repository_gpg_key_url: "https://pkgs.k8s.io/core:/stable:/v1.38/rpm/repodata/repomd.xml.key"
+    - role: package
+      vars: 
+        package_name: "kubectl"
+        # package_min_version: "1.22.0-1"
+    - role: package
+      vars: 
+        package_name: "kubelet"
+    ## keep this disabled required proper test
+    - role: package
+      vars: 
+        package_name: "kubeadm"
+
