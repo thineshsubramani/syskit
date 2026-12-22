@@ -13,6 +13,14 @@
         repository_name: "kubernetes"
         repository_url: "https://pkgs.k8s.io/core:/stable:/v1.38/rpm/"
         repository_gpg_key_url: "https://pkgs.k8s.io/core:/stable:/v1.38/rpm/repodata/repomd.xml.key"
+    - role: repository
+      vars: 
+      repository_name: "docker-ce-stable"
+      repository_url: "https://download.docker.com/linux/alma/$releasever/$basearch/stable"
+      repository_gpg_key_url: "https://download.docker.com/linux/alma/gpg"
+    - role: package
+      package_name: "containerd.io"
+
     - role: package
       vars: 
         package_name: "kubectl"
