@@ -1,10 +1,8 @@
 ---
 ## To install kubernetes on alma linux
-# Required pre-flight checks (wip)
-# swap off, setenforce, 
 # https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/install-kubeadm/
 - name: Install kubernetes 
-  hosts: kube-server 
+  hosts: cluster-alpha 
   become: true 
   gather_facts: true 
   roles:
@@ -18,23 +16,33 @@
       repository_name: "docker-ce-stable"
       repository_url: "https://download.docker.com/linux/alma/$releasever/$basearch/stable"
       repository_gpg_key_url: "https://download.docker.com/linux/alma/gpg"
-    - role: package
-      package_name: "containerd.io"
-    - role: containerd
-      vars:
-        containerd_systemd_cgroup: true
-    # Manual checking containerd config dump | grep -E 'version|SystemdCgroup'
-    - role: package
-      vars: 
-        package_name: "kubectl"
-        # package_min_version: "1.22.0-1"
-    - role: package
-      vars: 
-        package_name: "kubelet"
-    - role: k8scommon  
-    ## keep this disabled required proper test
-    - role: package
-      vars: 
-        package_name: "kubeadm"
 
-    - role: kubeadm 
+  tasks:
+    - name: Install core Kubernetes and containerd packages
+      ansible.builtin.include_role:
+        name: package
+      vars:
+        package_name: "{{ item }}"
+      loop:
+        - containerd.io
+        - kubelet
+        - kubeadm
+
+    - name: Install kubectl on master nodes
+      ansible.builtin.include_role:
+        name: package
+      vars:
+        package_name: "kubectl"
+      when: node_role == "master"
+
+    - name: Configure base OS prerequisites
+      ansible.builtin.include_role:
+        name: k8scommon
+
+    - name: Configure and start containerd
+      ansible.builtin.include_role:
+        name: containerd
+
+    - name: Bootstrap or join Kubernetes cluster
+      ansible.builtin.include_role:
+        name: kubeadm
