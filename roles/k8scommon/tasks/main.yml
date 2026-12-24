@@ -1,0 +1,39 @@
+---
+- name: Remove swap entries from /etc/fstab
+  ansible.builtin.replace:
+    path: /etc/fstab
+    regexp: '^([^#\s]+\s+[^#\s]+\s+swap\s+.*)$'
+    replace: '# \1'
+  when: k8scommon_disable_swap | bool
+
+- name: Disable active swap immediately
+  ansible.builtin.command: swapoff -a
+  when:
+    - k8scommon_disable_swap | bool
+    - ansible_swaptotal_mb > 0
+  changed_when: true
+
+- name: Persist Kubernetes sysctl networking parameters
+  ansible.builtin.copy:
+    dest: /etc/sysctl.d/99-kubernetes.conf
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      {% for key, value in k8scommon_sysctl_params.items() %}
+      {{ key }} = {{ value }}
+      {% endfor %}
+  notify: Reload sysctl
+
+- name: Persist required Kubernetes kernel modules
+  ansible.builtin.copy:
+    dest: /etc/modules-load.d/k8s.conf
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      {% for mod in k8scommon_kernel_modules %}
+      {{ mod }}
+      {% endfor %}
+  notify: Load kernel modules
+

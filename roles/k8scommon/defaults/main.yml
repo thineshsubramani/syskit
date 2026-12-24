@@ -1,0 +1,7 @@
+k8scommon_disable_swap: true
+
+k8scommon_kernel_modules:
+  - overlay
+
+k8scommon_sysctl_params:
+  net.ipv4.ip_forward: 1

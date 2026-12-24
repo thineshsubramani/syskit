@@ -1,0 +1,6 @@
+---
+- name: Load kernel modules
+  ansible.builtin.command: modprobe -a overlay 
+
+- name: Reload sysctl
+  ansible.builtin.command: sysctl --system

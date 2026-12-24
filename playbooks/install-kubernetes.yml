@@ -31,7 +31,7 @@
     - role: package
       vars: 
         package_name: "kubelet"
-      
+    - role: k8scommon  
     ## keep this disabled required proper test
     - role: package
       vars: 
