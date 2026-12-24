@@ -20,7 +20,10 @@
       repository_gpg_key_url: "https://download.docker.com/linux/alma/gpg"
     - role: package
       package_name: "containerd.io"
-
+    - role: containerd
+      vars:
+        containerd_systemd_cgroup: true
+    # Manual checking containerd config dump | grep -E 'version|SystemdCgroup'
     - role: package
       vars: 
         package_name: "kubectl"

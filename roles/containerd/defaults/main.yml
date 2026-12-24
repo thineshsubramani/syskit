@@ -1,0 +1,8 @@
+---
+containerd_service_name: "containerd"
+containerd_config_dir: "/etc/containerd"
+containerd_config_path: "{{ containerd_config_dir }}/config.toml"
+
+# CRI runtime settings
+containerd_systemd_cgroup: true
+containerd_sandbox_image: "registry.k8s.io/pause:3.10"

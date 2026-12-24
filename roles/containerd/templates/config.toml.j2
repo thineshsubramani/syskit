@@ -1,0 +1,4 @@
+version = 2
+
+[plugins."io.containerd.grpc.v1.cri".containerd.runtimes.runc.options]
+  SystemdCgroup = {{ containerd_systemd_cgroup | lower }}
