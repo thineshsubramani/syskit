@@ -13,3 +13,5 @@
     dest: "{{ containerd_config_dir }}/config.toml"
   notify: Reload Containerd service
 
+- name: Flush handlers so containerd starts before kubeadm
+  ansible.builtin.meta: flush_handlers
