@@ -1,0 +1,31 @@
+---
+- name: Render Kubeadm configurations from template
+  ansible.builtin.template:
+    src: "kubeadm-config.yaml.j2"
+    dest: "{{ kubeadm_config_path }}"
+    mode: "0640"
+    validate: "/usr/bin/kubeadm config validate --config %s"
+ 
+- name: Initialize Kubernetes control plane with kubeadm
+  ansible.builtin.command:
+    cmd: "/usr/bin/kubeadm init --config {{ kubeadm_config_path }}"
+  args:
+    creates: /etc/kubernetes/admin.conf
+# Enable to run sudo
+- name: Ensure .kube directory exists for root
+  ansible.builtin.file:
+    path: /root/.kube
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Copy admin.conf to root kubeconfig
+  ansible.builtin.copy:
+    src: /etc/kubernetes/admin.conf
+    dest: /root/.kube/config
+    remote_src: true
+    owner: root
+    group: root
+    mode: "0600"
+

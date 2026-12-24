@@ -1,0 +1,55 @@
+---
+- name: Check if worker node is already joined
+  ansible.builtin.stat:
+    path: /etc/kubernetes/kubelet.conf
+  register: kubelet_conf
+
+- name: Discover master and join cluster
+  when: not kubelet_conf.stat.exists
+  block:
+    - name: Identify cluster group for this worker
+      ansible.builtin.set_fact:
+        kubeadm_cluster_group: "{{ group_names | reject('equalto', 'kubernetes') | first }}"
+
+    - name: Find master host in the same cluster group
+      ansible.builtin.set_fact:
+        kubeadm_master_host: >-
+          {{
+            groups[kubeadm_cluster_group]
+            | map('extract', hostvars)
+            | selectattr('node_role', 'defined')
+            | selectattr('node_role', 'equalto', 'master')
+            | map(attribute='inventory_hostname')
+            | first | default('')
+          }}
+
+    - name: Verify a master host is defined in inventory
+      ansible.builtin.assert:
+        that:
+          - kubeadm_master_host | length > 0
+        fail_msg: "No host with node_role=master found in group '{{ kubeadm_cluster_group }}'."
+
+    - name: Verify master control plane is initialized
+      ansible.builtin.stat:
+        path: /etc/kubernetes/admin.conf
+      delegate_to: "{{ kubeadm_master_host }}"
+      register: master_admin_conf
+
+    - name: Fail if master is not initialized yet
+      ansible.builtin.assert:
+        that:
+          - master_admin_conf.stat.exists
+        fail_msg: "Master '{{ kubeadm_master_host }}' does not have /etc/kubernetes/admin.conf yet."
+
+    - name: Generate fresh join command on master
+      ansible.builtin.command:
+        cmd: /usr/bin/kubeadm token create --print-join-command
+      delegate_to: "{{ kubeadm_master_host }}"
+      register: kubeadm_join_cmd
+      changed_when: false
+
+    - name: Join worker node to cluster
+      ansible.builtin.command:
+        cmd: "{{ kubeadm_join_cmd.stdout }}"
+      args:
+        creates: /etc/kubernetes/kubelet.conf
