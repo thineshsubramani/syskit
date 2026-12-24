@@ -1,0 +1,7 @@
+---
+kubeadm_config_dir: "/etc/kubernetes"
+kubeadm_config_path: "{{ kubeadm_config_dir }}/kubeadm-config.yaml"
+
+kubeadm_k8s_version: "v1.38.0"
+kubeadm_pod_subnet: "10.0.0.0/16"
+

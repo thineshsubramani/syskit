@@ -31,8 +31,10 @@
     - role: package
       vars: 
         package_name: "kubelet"
+      
     ## keep this disabled required proper test
     - role: package
       vars: 
         package_name: "kubeadm"
 
+    - role: kubeadm 

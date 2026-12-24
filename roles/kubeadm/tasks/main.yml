@@ -1,0 +1,21 @@
+---
+- name: Ensure Kubeadm config directory exists
+  ansible.builtin.file:
+     path: "{{ kubeadm_config_dir }}"
+     state: directory 
+     owner: root
+     group: root  
+     mode: "0755"
+
+- name: Render Kubeadm configurations from template
+  ansible.builtin.template:
+    src: "kubeadm-config.yaml.j2"
+    dest: "{{ kubeadm_config_path }}"
+    mode: "0640"
+    validate: "/usr/bin/kubeadm config validate --config %s"
+ 
+- name: Enable kubelet service
+  ansible.builtin.systemd:
+    name: kubelet
+    enabled: true
+    daemon_reload: true
