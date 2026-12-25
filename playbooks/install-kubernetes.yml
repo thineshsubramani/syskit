@@ -43,6 +43,24 @@
       ansible.builtin.include_role:
         name: containerd
 
-    - name: Bootstrap or join Kubernetes cluster
-      ansible.builtin.include_role:
-        name: kubeadm
+    # - name: Bootstrap or join Kubernetes cluster
+    #   ansible.builtin.include_role:
+    #     name: kubeadm
+
+# Play 2: Initialize masters first (guaranteed to finish before Play 3 starts)
+- name: Bootstrap Kubernetes control planes
+  hosts: cluster-alpha 
+  become: true
+  gather_facts: false
+  roles:
+    - role: kubeadm
+      when: node_role == "master"
+
+# Play 3: Join workers only after control planes are ready
+- name: Join Kubernetes worker nodes
+  hosts: cluster-alpha 
+  become: true
+  gather_facts: false
+  roles:
+    - role: kubeadm
+      when: node_role == "worker"
