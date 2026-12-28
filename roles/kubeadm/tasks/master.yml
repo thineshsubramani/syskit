@@ -29,3 +29,20 @@
     group: root
     mode: "0600"
 
+- name: Ensure .kube directory exists for root
+  ansible.builtin.file:
+    path: /home/thinesh40/.kube
+    state: directory
+    owner: thinesh40
+    group: thinesh40
+    mode: "0700"
+
+- name: Copy admin.conf to root kubeconfig
+  ansible.builtin.copy:
+    src: /etc/kubernetes/admin.conf
+    dest: /home/thinesh40/.kube/config
+    remote_src: true
+    owner: thinesh40
+    group: thinesh40
+    mode: "0600"
+
