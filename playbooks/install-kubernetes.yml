@@ -43,11 +43,16 @@
       ansible.builtin.include_role:
         name: containerd
 
-    # - name: Bootstrap or join Kubernetes cluster
-    #   ansible.builtin.include_role:
-    #     name: kubeadm
+    - name: Copy ArgoCD manifests to home directory on master
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../../kubernetes/argocd/"
+        dest: "/home/{{ user_dir }}/argocd/"  
+        owner: thinesh40
+        group: thinesh40
+        mode: "0644"
+      when: node_role == "master"  
 
-# Play 2: Initialize masters first (guaranteed to finish before Play 3 starts)
+# Play 2: Initialize masters first
 - name: Bootstrap Kubernetes control planes
   hosts: cluster-alpha 
   become: true
