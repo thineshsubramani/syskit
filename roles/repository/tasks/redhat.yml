@@ -1,4 +1,14 @@
 ---
+- name: Import GPG key for {{ repository_name }}
+  ansible.builtin.rpm_key:
+    key: "{{ repository_gpg_key_url }}"
+    state: present
+  when:
+    - ansible_facts['os_family'] == "RedHat"
+    - repository_state | default('present') == 'present'
+    - repository_gpg_key_url is defined
+    - repository_gpg_key_url | length > 0
+
 - name: Configure YUM/DNF repository {{ repository_name }}
   ansible.builtin.yum_repository:
     name: "{{ repository_name }}"
